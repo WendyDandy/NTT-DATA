@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NTT DATA – Wettbewerbsanalyse & Deal-Strategie</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #050a12;
+    --bg2: #0a1220;
+    --accent: #00d4ff;
+    --accent2: #ff4d6d;
+    --accent3: #39ff8e;
+    --gold: #ffd166;
+    --text: #e8f0fe;
+    --muted: #5a7090;
+    --border: rgba(0,212,255,0.15);
+    --slide-w: 100vw;
+    --slide-h: 100vh;
+    --sidebar-w: 220px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: rgba(5,10,18,0.97);
+    border-right: 1px solid var(--border);
+    z-index: 100;
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .sidebar-logo span {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .chapter-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    border-left: 3px solid transparent;
+  }
+  .chapter-btn:hover { color: var(--text); background: rgba(0,212,255,0.04); }
+  .chapter-btn.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(0,212,255,0.07);
+  }
+
+  /* SLIDE COUNTER */
+  #counter {
+    position: fixed;
+    top: 20px; right: 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    z-index: 200;
+    letter-spacing: 0.05em;
+  }
+
+  /* MAIN AREA */
+  #stage {
+    position: fixed;
+    left: var(--sidebar-w);
+    top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 64px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.4,0,0.2,1), transform 0.45s cubic-bezier(0.4,0,0.2,1);
+    transform: translateY(18px);
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+  .slide.exit {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+
+  /* TYPOGRAPHY */
+  .mega { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(72px, 14vw, 160px); line-height: 1; }
+  .big { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(36px, 6vw, 72px); line-height: 1.1; }
+  .mid { font-family: 'Syne', sans-serif; font-weight: 700; font-size: clamp(24px, 3.5vw, 44px); line-height: 1.2; }
+  .label { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .body { font-size: 16px; line-height: 1.65; color: rgba(232,240,254,0.8); max-width: 680px; }
+  .tag {
+    display: inline-block; padding: 4px 12px;
+    border: 1px solid var(--accent); color: var(--accent);
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase; border-radius: 2px;
+  }
+
+  /* ACCENT COLORS */
+  .c-accent { color: var(--accent); }
+  .c-accent2 { color: var(--accent2); }
+  .c-accent3 { color: var(--accent3); }
+  .c-gold { color: var(--gold); }
+  .c-muted { color: var(--muted); }
+
+  /* GRID LAYOUTS */
+  .col { display: flex; flex-direction: column; gap: 20px; }
+  .row { display: flex; gap: 32px; align-items: flex-start; }
+  .center { text-align: center; align-items: center; }
+
+  /* CARD */
+  .card {
+    background: rgba(10,18,32,0.8);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px 28px;
+  }
+  .card-sm { padding: 16px 20px; }
+
+  /* STAT BLOCK */
+  .stat-block { display: flex; flex-direction: column; gap: 6px; }
+  .stat-block .num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(40px,6vw,72px); line-height: 1; }
+  .stat-block .desc { font-size: 13px; color: rgba(232,240,254,0.55); max-width: 180px; line-height: 1.4; }
+
+  /* GRID 2/3/4 col */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 900px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; width: 100%; max-width: 1000px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; width: 100%; max-width: 1100px; }
+
+  /* BAR CHART */
+  .bar-chart { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 700px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { font-size: 13px; color: var(--text); width: 130px; flex-shrink: 0; font-weight: 500; }
+  .bar-label.highlight { color: var(--accent); font-weight: 700; }
+  .bar-track { flex: 1; height: 28px; background: rgba(255,255,255,0.04); border-radius: 3px; overflow: hidden; position: relative; }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 10px;
+    font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .bar-fill.ntt { background: linear-gradient(90deg, rgba(0,212,255,0.3), rgba(0,212,255,0.7)); color: var(--accent); }
+  .bar-fill.top { background: linear-gradient(90deg, rgba(255,77,109,0.3), rgba(255,77,109,0.7)); color: var(--accent2); }
+  .bar-fill.default { background: rgba(90,112,144,0.35); color: var(--muted); }
+  .bar-fill.green { background: linear-gradient(90deg, rgba(57,255,142,0.2), rgba(57,255,142,0.5)); color: var(--accent3); }
+
+  /* SWOT */
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; width: 100%; max-width: 820px; height: 440px; }
+  .swot-cell { border-radius: 6px; padding: 20px 22px; position: relative; overflow: hidden; }
+  .swot-cell .swot-letter { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 60px; position: absolute; bottom: -10px; right: 12px; opacity: 0.08; line-height: 1; }
+  .swot-cell.s { background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.2); }
+  .swot-cell.w { background: rgba(255,77,109,0.07); border: 1px solid rgba(255,77,109,0.2); }
+  .swot-cell.o { background: rgba(57,255,142,0.07); border: 1px solid rgba(57,255,142,0.2); }
+  .swot-cell.t { background: rgba(255,209,102,0.07); border: 1px solid rgba(255,209,102,0.2); }
+  .swot-cell ul { list-style: none; padding: 0; margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .swot-cell ul li { font-size: 12.5px; color: rgba(232,240,254,0.75); padding-left: 14px; position: relative; line-height: 1.4; }
+  .swot-cell ul li::before { content: '→'; position: absolute; left: 0; opacity: 0.5; }
+
+  /* STEPS */
+  .steps { display: flex; flex-direction: column; gap: 0; width: 100%; max-width: 780px; }
+  .step { display: flex; gap: 20px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .step:last-child { border-bottom: none; }
+  .step-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; flex-shrink: 0; width: 28px; padding-top: 2px; }
+  .step-content { flex: 1; }
+  .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .step-body { font-size: 13px; color: rgba(232,240,254,0.55); line-height: 1.5; }
+
+  /* STRATEGY CARDS */
+  .strategy-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .strategy-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 72px; position: absolute; bottom: -16px; right: 16px;
+    opacity: 0.06; line-height: 1; color: var(--accent);
+  }
+  .strategy-tag { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+  .strategy-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 10px; line-height: 1.2; }
+  .strategy-points { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .strategy-points li { font-size: 12.5px; color: rgba(232,240,254,0.65); padding-left: 14px; position: relative; line-height: 1.45; }
+  .strategy-points li::before { content: '→'; position: absolute; left: 0; color: var(--accent); opacity: 0.6; }
+
+  /* PHASE TIMELINE */
+  .phases { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; width: 100%; max-width: 900px; }
+  .phase-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 20px 22px;
+    position: relative;
+  }
+  .phase-badge {
+    display: inline-block; padding: 3px 10px;
+    background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 2px; font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .phase-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+  .phase-items { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .phase-items li { font-size: 12px; color: rgba(232,240,254,0.6); padding-left: 12px; position: relative; line-height: 1.4; }
+  .phase-items li::before { content: '•'; position: absolute; left: 0; color: var(--accent3); }
+
+  /* DIVIDER LINE */
+  .divider { width: 60px; height: 3px; background: var(--accent); border-radius: 2px; }
+
+  /* BACKGROUND EFFECTS */
+  .glow-bg {
+    position: absolute; border-radius: 50%;
+    pointer-events: none; filter: blur(80px);
+  }
+
+  /* DEAL MAKER SKILLS */
+  .skill-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px;
+    background: rgba(10,18,32,0.9); border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px; font-weight: 500;
+  }
+  .skill-pill .icon { font-size: 16px; }
+
+  /* COMPETITOR TABLE */
+  .comp-table { width: 100%; max-width: 840px; border-collapse: collapse; }
+  .comp-table th { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .comp-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .comp-table tr.highlight td { background: rgba(0,212,255,0.05); color: var(--accent); font-weight: 600; }
+  .comp-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .stars { color: var(--gold); letter-spacing: -2px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo"><span>NTT DATA</span></div>
+  <button class="chapter-btn" data-chapter="0" onclick="goToChapter(0)">01 Executive Summary</button>
+  <button class="chapter-btn" data-chapter="1" onclick="goToChapter(1)">02 Marktanalyse</button>
+  <button class="chapter-btn" data-chapter="2" onclick="goToChapter(2)">03 Großdeals 50+ Mio.</button>
+  <button class="chapter-btn" data-chapter="3" onclick="goToChapter(3)">04 Wettbewerb</button>
+  <button class="chapter-btn" data-chapter="4" onclick="goToChapter(4)">05 SWOT-Analyse</button>
+  <button class="chapter-btn" data-chapter="5" onclick="goToChapter(5)">06 Deal Maker Skills</button>
+  <button class="chapter-btn" data-chapter="6" onclick="goToChapter(6)">07 TOP 5 Strategien</button>
+  <button class="chapter-btn" data-chapter="7" onclick="goToChapter(7)">08 90-Tage-Plan</button>
+  <button class="chapter-btn" data-chapter="8" onclick="goToChapter(8)">09 Fazit</button>
+</nav>
+
+<div id="counter">1/32</div>
+<div id="stage"></div>
+
+<script>
+const chapters = [0,1,5,9,13,17,23,28,31];
+const chapterNames = ['Executive Summary','Marktanalyse','Großdeals','Wettbewerb','SWOT','Deal Maker','Strategien','90-Tage','Fazit'];
+
+const slides = [
+  // ─── 0: EXECUTIVE SUMMARY ───────────────────────────────────────────────
+  {
+    chapter: 0,
+    html: `
+    <div class="col center" style="gap:28px">
+      <div class="glow-bg" style="width:400px;height:400px;background:rgba(0,212,255,0.06);top:-100px;left:50%;transform:translateX(-50%)"></div>
+      <div class="label">NTT DATA Deutschland · März 2026</div>
+      <div class="big c-accent" style="text-align:center;max-width:700px">Wettbewerbsanalyse<br>&amp; Deal-Strategie</div>
+      <div class="label c-muted">Large IT Outsourcing &amp; Managed Services · Deals 50+ Mio. €</div>
+      <div style="display:flex;gap:48px;margin-top:12px">
+        <div class="stat-block center">
+          <div class="num c-accent">#2</div>
+          <div class="desc" style="text-align:center">Marktrang IT-Services Deutschland</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div class="stat-block center">
+          <div class="num c-gold">2,3 Mrd.</div>
+          <div class="desc" style="text-align:center">Umsatz Deutschland 2024</div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── 1: KERNBOTSCHAFT 1 ─────────────────────────────────────────────────
+  {
+    chapter: 0,
+    html: `
+    <div class="col" style="gap:20px;max-width:800px">
+      <div class="tag">Kernbotschaft 01</div>
+      <div class="mid">Der Markt wächst auf<br><span class="c-accent3">40 Mrd. €</span> bis 2029</div>
+      <div class="divider"></div>
+      <div class="body">+7,7% p.a. – IT-Outsourcing-Deals sind das Herzstück profitabler Wachstumsstrategien.</div>
+    </div>`
+  },
+  // ─── 2: KERNBOTSCHAFT 2 ─────────────────────────────────────────────────
+  {
+    chapter: 0,
+    html: `
+    <div class="col" style="gap:20px;max-width:800px">
+      <div class="tag">Kernbotschaft 02</div>
+      <div class="mid">Gut positioniert –<br>aber <span class="c-accent2">aktiver Kampf</span> nötig</div>
+      <div class="divider" style="background:var(--accent2)"></div>
+      <div class="body">Gegen T-Systems (lokal), Accenture (Prestige) und indische Tier-1 (Preis) braucht es klare Differenzierung.</div>
+    </div>`
+  },
+  // ─── 3: KERNBOTSCHAFT 3 ─────────────────────────────────────────────────
+  {
+    chapter: 0,
+    html: `
+    <div class="col" style="gap:20px;max-width:820px">
+      <div class="tag">Kernbotschaft 03</div>
+      <div class="mid">Das Produkt entscheidet nicht –<br><span class="c-gold">der Deal Maker entscheidet</span></div>
+      <div class="divider" style="background:var(--gold)"></div>
+      <div class="body">Netzwerk · C-Suite-Glaubwürdigkeit · Multi-Stakeholder-Kompetenz. Wer den Raum beherrscht, gewinnt den Deal.</div>
+    </div>`
+  },
+  // ─── 4: KERNBOTSCHAFT 4 ─────────────────────────────────────────────────
+  {
+    chapter: 0,
+    html: `
+    <div class="col center" style="gap:24px">
+      <div class="tag">TOP 5 Strategien</div>
+      <div class="mid c-accent" style="text-align:center">Zugeschnitten auf<br>den deutschen Enterprise-Markt</div>
+      <div class="body" style="text-align:center">Globaler Partner · Lokale Substanz</div>
+    </div>`
+  },
+
+  // ─── 5: MARKTGRÖSSE ─────────────────────────────────────────────────────
+  {
+    chapter: 1,
+    html: `
+    <div class="col" style="gap:32px;max-width:900px;width:100%">
+      <div><div class="label">IT-Outsourcing-Markt Deutschland</div><div class="mid" style="margin-top:8px">Strukturelle Wachstumsdynamik</div></div>
+      <div class="grid3">
+        <div class="card">
+          <div class="label">2024</div>
+          <div class="big c-muted">27,9 <span style="font-size:24px">Mrd. €</span></div>
+        </div>
+        <div class="card" style="border-color:rgba(0,212,255,0.3)">
+          <div class="label">2025e</div>
+          <div class="big c-accent">30,0 <span style="font-size:24px">Mrd. €</span></div>
+        </div>
+        <div class="card" style="border-color:rgba(57,255,142,0.3)">
+          <div class="label">2029e</div>
+          <div class="big c-accent3">40,1 <span style="font-size:24px">Mrd. €</span></div>
+          <div class="label" style="margin-top:4px">+7,7% p.a.</div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── 6: WACHSTUMSSEGMENTE ───────────────────────────────────────────────
+  {
+    chapter: 1,
+    html: `
+    <div class="col" style="gap:28px;width:100%;max-width:800px">
+      <div><div class="label">Wachstumssegmente 2025</div><div class="mid" style="margin-top:8px">Wo das Geld hingeht</div></div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label">Data &amp; AI</div>
+          <div class="bar-track"><div class="bar-fill green" style="width:90%">+18,5%</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Cloud Transform.</div>
+          <div class="bar-track"><div class="bar-fill green" style="width:66%">+13,5%</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Cybersecurity</div>
+          <div class="bar-track"><div class="bar-fill ntt" style="width:56%">+11,4%</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Managed Services</div>
+          <div class="bar-track"><div class="bar-fill ntt" style="width:48%">+9,8%</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">IT-Beratung gesamt</div>
+          <div class="bar-track"><div class="bar-fill default" style="width:17%">+3,4%</div></div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── 7: STRUKTURELLE TREIBER ─────────────────────────────────────────────
+  {
+    chapter: 1,
+    html: `
+    <div class="col" style="gap:24px;max-width:860px;width:100%">
+      <div class="label">Strukturelle Markttreiber</div>
+      <div class="grid2">
+        <div class="card card-sm">
+          <div class="c-accent" style="font-weight:700;font-size:15px;margin-bottom:6px">Fachkräftemangel</div>
+          <div style="font-size:12.5px;color:rgba(232,240,254,0.6);line-height:1.5">IT-Betrieb intern nicht mehr staffelbar → Langfristige Managed-Service-Verträge</div>
+        </div>
+        <div class="card card-sm">
+          <div class="c-gold" style="font-weight:700;font-size:15px;margin-bottom:6px">SAP S/4HANA-Welle</div>
+          <div style="font-size:12.5px;color:rgba(232,240,254,0.6);line-height:1.5">Milliarden-Pipeline · NTT SAP MSP-Status ab März 2025</div>
+        </div>
+        <div class="card card-sm">
+          <div class="c-accent2" style="font-weight:700;font-size:15px;margin-bottom:6px">Regulatorik</div>
+          <div style="font-size:12.5px;color:rgba(232,240,254,0.6);line-height:1.5">DORA · NIS2 · BSI → Compliance-as-a-Service als Wachstumsfeld</div>
+        </div>
+        <div class="card card-sm">
+          <div class="c-accent3" style="font-weight:700;font-size:15px;margin-bottom:6px">KI-Integration</div>
+          <div style="font-size:12.5px;color:rgba(232,240,254,0.6);line-height:1.5">Automatisierung als Cost-Reduction-Versprechen in Managed Services</div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── 8: IT-DIENSTLEISTER DE RANKING ─────────────────────────────────────
+  {
+    chapter: 1,
+    html: `
+    <div class="col" style="gap:28px;width:100%;max-width:760px">
+      <div><div class="label">Lünendonk 2025</div><div class="mid" style="margin-top:8px">IT-Dienstleister Deutschland gesamt</div></div>
+      <div class="stat-block">
+        <div class="num c-accent">34,3 Mrd. €</div>
+        <div class="desc">Gesamtmarkt 94 IT-Dienstleister · +7,1% (2024) · +10,4% (2026e)</div>
+      </div>
+    </div>`
+  },
+
+  // ─── 9: GROßDEALS: CHARAKTERISTIKA ──────────────────────────────────────
+  {
+    chapter: 2,
+    html: `
+    <div class="col" style="gap:28px;max-width:860px;width:100%">
+      <div><div class="label">Deals 50+ Mio. €</div><div class="mid" style="margin-top:8px">Ein eigenes Universum</div></div>
+      <div class="grid2">
+        <div class="card card-sm">
+          <div class="label" style="margin-bottom:8px">Vertragsdauer</div>
+          <div class="big c-accent">5–10 Jahre</div>
+        </div>
+        <div class="card card-sm">
+          <div class="label" style="margin-bottom:8px">RFP-Prozess</div>
+          <div class="big c-gold">12–24 Mon.</div>
+        </div>
+        <div class="card card-sm">
+          <div class="label" style="margin-bottom:8px">Entscheidungsteam</div>
+          <div class="big c-accent3">15–50+</div>
+          <div class="label">Personen</div>
+        </div>
+        <div class="card card-sm">
+          <div class="label" style="margin-bottom:8px">Incumbent-Vorteil</div>
+          <div class="big c-accent2">60–70%</div>
+          <div class="label">Deals bleiben beim Anbieter</div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── 10: ENTSCHEIDUNGSGREMIUM ───────────────────────────────────────────
+  {
+    chapter: 2,
+    html: `
+    <div class="col" style="gap:24px;max-width:800px">
+      <div class="tag">Entscheidungsgremium</div>
+      <div class="mid">C-Suite <span class="c-muted">+</span> Aufsichtsrat</div>
+      <div class="body">Gain-Share · Indexierung · Exit-Klauseln · Steering Committees · Monatliche Executive Reviews · Governance auf allen Ebenen.</div>
+    </div>`
+  },
+  // ─── 11: TYPISCHE NTT DEALS ─────────────────────────────────────────────
+  {
+    chapter: 2,
+    html: `
+    <div class="col" style="gap:24px;max-width:860px;width:100%">
+      <div><div class="label">Häufige Deal-Typen bei NTT DATA</div></div>
+      <div class="grid2">
+        ${['Application Managed Services (SAP/Non-SAP)','Infrastructure & Cloud Managed Services','End-to-End IT Operations (Full Outsourcing)','Cybersecurity Operations (SOC-as-a-Service)','Digital Workplace Managed Services','SAP RISE-as-a-Managed-Service'].map(t => `<div class="card card-sm" style="font-size:14px;font-weight:500">${t}</div>`).join('')}
+      </div>
+    </div>`
+  },
+  // ─── 12: HYBRID CLOUD / KEY INSIGHT ─────────────────────────────────────
+  {
+    chapter: 2,
+    html: `
+    <div class="col center" style="gap:20px">
+      <div class="label">Key Insight</div>
+      <div class="mid c-gold" style="text-align:center;max-width:700px">End-to-End-Capability<br>auf globalem Delivery-Niveau</div>
+      <div class="body" style="text-align:center">SAP Managed Services · Cloud Infrastructure · Cybersecurity Operations<br>Wenige Anbieter weltweit bieten das vollständig.</div>
+    </div>`
+  },
+
+  // ─── 13: MARKTRANKING BAR ───────────────────────────────────────────────
+  {
+    chapter: 3,
+    html: `
+    <div class="col" style="gap:28px;width:100%;max-width:800px">
+      <div><div class="label">Marktranking DE 2024 · Lünendonk</div><div class="mid" style="margin-top:8px">IT-Service-Unternehmen</div></div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label">T-Systems</div>
+          <div class="bar-track"><div class="bar-fill top" style="width:100%">3,0 Mrd. €</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label highlight">NTT DATA</div>
+          <div class="bar-track"><div class="bar-fill ntt" style="width:77%">2,3 Mrd. €</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Atos/Eviden</div>
+          <div class="bar-track"><div class="bar-fill default" style="width:48%">1,43 Mrd. €</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">DXC Technology</div>
+          <div class="bar-track"><div class="bar-fill default" style="width:44%">1,32 Mrd. €</div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Infosys</div>
+          <div class="bar-track"><div class="bar-fill default" style="width:32%">0,96 Mrd. €</div></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">+ Accenture 3,4 Mrd. € (IT-Beratung, nicht reiner Managed-Service-Fokus)</div>
+    </div>`
+  },
+  // ─── 14: WETTBEWERB TABELLE ─────────────────────────────────────────────
+  {
+    chapter: 3,
+    html: `
+    <div class="col" style="gap:20px;width:100%;max-width:860px">
+      <div class="label">Detaillierter Wettbewerbsvergleich · Outsourcing-Deals 50+ Mio.</div>
+      <table class="comp-table">
+        <thead>
+          <tr><th>Anbieter</th><th>Umsatz DE</th><th>Stärken</th><th>Schwächen</th><th>Rating</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>T-Systems</td><td>3,0 Mrd.</td><td>Telekom-Backbone, Public Sector</td><td>Wenig SAP, träge</td><td class="stars">★★★★★</td></tr>
+          <tr class="highlight"><td>NTT DATA</td><td>2,3 Mrd.</td><td>Global Delivery, SAP MSP, Multicloud</td><td>Markenwahrn., Konzernkomplex.</td><td class="stars" style="color:var(--accent)">★★★★☆</td></tr>
+          <tr><td>Accenture</td><td>3,4 Mrd.</td><td>Strategie + Tech, Top-Talent</td><td>Höchste Tagessätze, wenig Ops</td><td class="stars">★★★★★</td></tr>
+          <tr><td>Capgemini</td><td>2,25 Mrd.</td><td>Engineering, Cloud, Nearshore</td><td>Schwächer in SAP</td><td class="stars">★★★★☆</td></tr>
+          <tr><td>IBM</td><td>2,2 Mrd.</td><td>Mainframe, Watson AI, Hybrid Cloud</td><td>Legacy-Image</td><td class="stars">★★★★☆</td></tr>
+          <tr><td>Atos/Eviden</td><td>1,43 Mrd.</td><td>Public Sector, Digital Workspace</td><td>Restrukturierung, instabil</td><td class="stars">★★☆☆☆</td></tr>
+          <tr><td>TCS/Infosys/HCL</td><td>~2,9 Mrd.</td><td>Cost-Arbitrage, Delivery-Skala</td><td>Vertrauen, Nearshore-Lücken</td><td class="stars">★★★☆☆</td></tr>
+        </tbody>
+      </table>
+    </div>`
+  },
+  // ─── 15: NTT vs T-SYSTEMS ───────────────────────────────────────────────
+  {
+    chapter: 3,
+    html: `
+    <div class="col" style="gap:24px;max-width:820px;width:100%">
+      <div class="label">Hauptkonkurrenten im Fokus</div>
+      <div class="grid3">
+        <div class="card" style="border-color:rgba(255,77,109,0.3)">
+          <div class="label c-accent2" style="margin-bottom:8px">T-Systems</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">Lokal verwurzelt</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">Telekom-Backbone<br>Public Sector Heimvorteil<br>Souveräne Cloud</div>
+        </div>
+        <div class="card" style="border-color:rgba(255,209,102,0.3)">
+          <div class="label c-gold" style="margin-bottom:8px">Accenture</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">Beratungsprestige</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">Top-Talent<br>Strategie + Tech<br>Höchste Tagessätze</div>
+        </div>
+        <div class="card" style="border-color:rgba(57,255,142,0.3)">
+          <div class="label c-accent3" style="margin-bottom:8px">Ind. Tier-1</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">Preisvorteil</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">Cost-Arbitrage<br>Skalierbare Delivery<br>Nearshore-Lücken</div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── 16: NTT POSITIONIERUNG ─────────────────────────────────────────────
+  {
+    chapter: 3,
+    html: `
+    <div class="col center" style="gap:20px">
+      <div class="tag">NTT DATA Positionierung</div>
+      <div class="mid c-accent" style="text-align:center;max-width:660px">Globaler Partner<br>mit lokaler Substanz</div>
+      <div class="body" style="text-align:center">NTT Group ~30 Mrd. $ · SAP PartnerEdge MSP · Gartner Leader Managed Network Services 2024</div>
+    </div>`
+  },
+
+  // ─── 17: SWOT OVERVIEW ──────────────────────────────────────────────────
+  {
+    chapter: 4,
+    html: `
+    <div class="col" style="gap:20px;width:100%;max-width:840px">
+      <div class="label">SWOT-Analyse · Segment 50+ Mio. €</div>
+      <div class="swot-grid">
+        <div class="swot-cell s">
+          <div class="label c-accent">Stärken</div>
+          <ul>
+            <li>#2 IT-Service-Markt DE (2,3 Mrd. €)</li>
+            <li>NTT Group: ~30 Mrd. $ global</li>
+            <li>SAP PartnerEdge MSP-Status 2025</li>
+            <li>Gartner Leader Managed Network</li>
+            <li>Multicloud Azure/AWS/GCP</li>
+          </ul>
+          <div class="swot-letter">S</div>
+        </div>
+        <div class="swot-cell w">
+          <div class="label c-accent2">Schwächen</div>
+          <ul>
+            <li>Markenwahrnehmung &lt; Accenture/IBM</li>
+            <li>Komplexe Konzernstruktur</li>
+            <li>Weniger lokale Entscheidungshoheit</li>
+            <li>Umsatzrückgang 2024</li>
+          </ul>
+          <div class="swot-letter">W</div>
+        </div>
+        <div class="swot-cell o">
+          <div class="label c-accent3">Chancen</div>
+          <ul>
+            <li>Markt +7,7% p.a. bis 2029</li>
+            <li>SAP S/4HANA-Pipeline (Mrd.)</li>
+            <li>KI in Managed Services</li>
+            <li>Fachkräftemangel treibt Outsourcing</li>
+          </ul>
+          <div class="swot-letter">O</div>
+        </div>
+        <div class="swot-cell t">
+          <div class="label c-gold">Risiken</div>
+          <ul>
+            <li>T-Systems Heimvorteil</li>
+            <li>Ind. Tier-1 aggressives Pricing</li>
+            <li>Digitale Souveränität-Trend</li>
+            <li>Hyperscaler bauen MSP-Services</li>
+          </ul>
+          <div class="swot-letter">T</div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── 18: SO-STRATEGIE ───────────────────────────────────────────────────
+  {
+    chapter: 4,
+    html: `
+    <div class="col" style="gap:24px;max-width:800px">
+      <div class="tag c-accent3" style="border-color:var(--accent3);color:var(--accent3)">SO-Strategie</div>
+      <div class="mid">SAP MSP-Status trifft<br><span class="c-accent3">S/4HANA-Pipeline</span></div>
+      <div class="body">Alleinstellungsmerkmal vs. reinen Systemintegratoren: SAP MSP-Status kombiniert mit Managed-Service-Tail aus der S/4HANA-Migrationswelle.</div>
+    </div>`
+  },
+  // ─── 19: ST-STRATEGIE ───────────────────────────────────────────────────
+  {
+    chapter: 4,
+    html: `
+    <div class="col" style="gap:24px;max-width:800px">
+      <div class="tag" style="border-color:var(--accent2);color:var(--accent2)">ST-Strategie</div>
+      <div class="mid">Nicht billiger –<br><span class="c-accent2">risikoärmer</span></div>
+      <div class="body">Global Delivery als Cost-Argument gegen indische Anbieter: Governance, Compliance, Transition-Sicherheit als Differenzierung.</div>
+    </div>`
+  },
+  // ─── 20: WO-STRATEGIE ───────────────────────────────────────────────────
+  {
+    chapter: 4,
+    html: `
+    <div class="col" style="gap:24px;max-width:800px">
+      <div class="tag" style="border-color:var(--gold);color:var(--gold)">WO-Strategie</div>
+      <div class="mid c-gold">„Made for Germany"<br>aktiv entwickeln</div>
+      <div class="body">Digitale-Souveränität-Narrative durch Investments in deutsche RZ-Infrastruktur und lokales Positioning.</div>
+    </div>`
+  },
+  // ─── 21: WT-STRATEGIE ───────────────────────────────────────────────────
+  {
+    chapter: 4,
+    html: `
+    <div class="col" style="gap:24px;max-width:800px">
+      <div class="tag" style="border-color:var(--muted);color:var(--muted)">WT-Strategie</div>
+      <div class="mid">Markenwahrnehmung durch<br><span class="c-accent">Executive-Engagement</span></div>
+      <div class="body">Referenzprogramme · Thought Leadership · Systematischer Aufbau in Key Accounts.</div>
+    </div>`
+  },
+  // ─── 22: SWOT KEY TAKEAWAY ──────────────────────────────────────────────
+  {
+    chapter: 4,
+    html: `
+    <div class="col center" style="gap:20px">
+      <div class="mega c-accent" style="font-size:clamp(50px,8vw,96px);text-align:center">Deal Maker<br>≠ Produkt</div>
+      <div class="body" style="text-align:center">Die Person am Tisch ist entscheidender als das Angebot auf dem Tisch.</div>
+    </div>`
+  },
+
+  // ─── 23: DEAL MAKER OVERVIEW ────────────────────────────────────────────
+  {
+    chapter: 5,
+    html: `
+    <div class="col" style="gap:24px;max-width:820px;width:100%">
+      <div><div class="label">Was muss ein Deal Maker beherrschen?</div><div class="mid" style="margin-top:8px">6 Kern-Kompetenzen</div></div>
+      <div class="grid2">
+        ${[
+          ['01','C-Suite Communication','Executive Presence & Boardroom-Ready'],
+          ['02','Deal Structuring','Gain-Share · Risk/Reward · SLA-Design'],
+          ['03','Stakeholder Orchestration','20–50+ Entscheider managen'],
+          ['04','Tech Credibility','SAP · Cloud · SOC auf Augenhöhe'],
+          ['05','Deal Cycle Management','RFP 12–24 Mon. aktiv steuern'],
+          ['06','Deutschland-DNA','Gründlichkeit · Betriebsrat · Datenschutz']
+        ].map(([n,t,s])=>`<div class="card card-sm" style="display:flex;gap:14px;align-items:flex-start">
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);flex-shrink:0;padding-top:2px">${n}</div>
+          <div><div style="font-weight:600;font-size:14px;margin-bottom:3px">${t}</div><div style="font-size:12px;color:var(--muted)">${s}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>`
+  },
+  // ─── 24: C-SUITE COMM ───────────────────────────────────────────────────
+  {
+    chapter: 5,
+    html: `
+    <div class="col" style="gap:20px;max-width:800px">
+      <div class="tag">01 · C-Suite Communication</div>
+      <div class="mid">CIO · CFO · CEO –<br><span class="c-accent">nicht IT-Manager</span></div>
+      <div class="steps" style="margin-top:4px">
+        <div class="step"><div class="step-num">→</div><div class="step-content"><div class="step-title">Transformation-Narrative</div><div class="step-body">„Was bedeutet das für Ihre Wettbewerbsfähigkeit in 5 Jahren?"</div></div></div>
+        <div class="step"><div class="step-num">→</div><div class="step-content"><div class="step-title">Zahlenaffin</div><div class="step-body">ROI · TCO-Reduktion · EBIT-Impact · Working-Capital spontan kommunizieren</div></div></div>
+        <div class="step"><div class="step-num">→</div><div class="step-content"><div class="step-title">Vertrauen vor Pricing</div><div class="step-body">12–24 Monate Beziehungsaufbau als Investition verstehen</div></div></div>
+      </div>
+    </div>`
+  },
+  // ─── 25: DEAL STRUCTURING ───────────────────────────────────────────────
+  {
+    chapter: 5,
+    html: `
+    <div class="col" style="gap:20px;max-width:800px">
+      <div class="tag">02 · Deal Structuring</div>
+      <div class="mid">Multi-Year · <span class="c-gold">Gain-Share</span> · Open-Book</div>
+      <div class="grid2" style="margin-top:4px">
+        <div class="card card-sm"><div class="label" style="margin-bottom:6px">Preisstrategie</div><div style="font-size:13px">Bottom-up-Kalkulation · Benchmark-Daten · Konzessions-Roadmaps</div></div>
+        <div class="card card-sm"><div class="label" style="margin-bottom:6px">TCO-Modell</div><div style="font-size:13px">NTT-Preispunkte rational begründen über Vertragszeitraum</div></div>
+        <div class="card card-sm"><div class="label" style="margin-bottom:6px">SLA/KPI-Design</div><div style="font-size:13px">Was messen, was nicht – und wie man keine Falle baut</div></div>
+        <div class="card card-sm"><div class="label" style="margin-bottom:6px">Vertragsrisiken</div><div style="font-size:13px">Indexierung · Pönalen · Exit-Klauseln kennen</div></div>
+      </div>
+    </div>`
+  },
+  // ─── 26: STAKEHOLDER MAP ────────────────────────────────────────────────
+  {
+    chapter: 5,
+    html: `
+    <div class="col" style="gap:20px;max-width:800px">
+      <div class="tag">03 · Stakeholder Orchestration</div>
+      <div class="mid"><span class="c-accent2">Veto-Spieler</span> erkennen &amp; adressieren</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">
+        ${['CIO','CFO','Betriebsrat','Datenschutzbeauftragter','IT-Architektur','Legal','CEO','Aufsichtsrat'].map((s,i)=>`<div class="skill-pill" style="${i===2||i===3?'border-color:rgba(255,77,109,0.4);color:var(--accent2)':''}">${s}</div>`).join('')}
+      </div>
+      <div class="body" style="margin-top:4px">Häufig vergessen: <strong style="color:var(--accent2)">Betriebsrat</strong> – kann Deals monatelang blockieren oder ermöglichen.</div>
+    </div>`
+  },
+  // ─── 27: CAPTURE PLANNING ───────────────────────────────────────────────
+  {
+    chapter: 5,
+    html: `
+    <div class="col" style="gap:20px;max-width:800px">
+      <div class="tag">05 · Deal Cycle Management</div>
+      <div class="mid">Capture Planning:<br><span class="c-accent3">6–18 Monate</span> vor RFP</div>
+      <div class="body">Anforderungen mitgestalten · Bewertungskriterien beeinflussen · Nicht jeden Deal jagen – den richtigen Deal gewinnen.</div>
+      <div style="margin-top:8px">
+        <div class="card card-sm" style="display:inline-block">
+          <span style="font-family:'DM Mono',monospace;font-size:12px">5–7 aktive Large Deals parallel managen</span>
+        </div>
+      </div>
+    </div>`
+  },
+
+  // ─── 28: STRATEGIE OVERVIEW ─────────────────────────────────────────────
+  {
+    chapter: 6,
+    html: `
+    <div class="col center" style="gap:24px">
+      <div class="label">TOP 5 Strategien</div>
+      <div class="mid" style="text-align:center;max-width:700px">Die fünf Deal-Closing-Strategien<br>für den deutschen Large-Deal-Markt</div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:620px;margin-top:8px">
+        ${[
+          ['#1','Trusted Advisor Before RFP'],
+          ['#2','Value Engineering Play'],
+          ['#3','Coalition Builder'],
+          ['#4','Proof Point Strategy'],
+          ['#5','Commercial Creative'],
+        ].map(([n,t])=>`<div style="display:flex;align-items:center;gap:16px;padding:12px 16px;border:1px solid var(--border);border-radius:4px;background:var(--bg2)">
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);flex-shrink:0">${n}</span>
+          <span style="font-size:15px;font-weight:500">${t}</span>
+        </div>`).join('')}
+      </div>
+    </div>`
+  },
+  // ─── 29: STRATEGIE 1 ────────────────────────────────────────────────────
+  {
+    chapter: 6,
+    html: `
+    <div class="strategy-card" style="max-width:820px;width:100%">
+      <div class="strategy-tag">#1 Strategie</div>
+      <div class="strategy-title">Trusted Advisor Before RFP</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Frühzeitige Positionierung als strategischer Partner</div>
+      <ul class="strategy-points">
+        <li>12–18 Monate vor RFP: Executive Briefings · CXO-Events · Co-Innovation Workshops</li>
+        <li>Business Case für Outsourcing gemeinsam mit dem Kunden entwickeln</li>
+        <li>IT-Strategieberatung kostenlos anbieten – Thought Leader sein, bevor Wettbewerber es ahnen</li>
+        <li>Ziel: RFP-Kriterien unbewusst auf NTTs Stärken zuschneiden</li>
+        <li>10–15 strategische Target Accounts identifizieren – sofort beginnen</li>
+      </ul>
+      <div class="strategy-num">1</div>
+    </div>`
+  },
+  // ─── 30: STRATEGIE 2–3 ──────────────────────────────────────────────────
+  {
+    chapter: 6,
+    html: `
+    <div class="col" style="gap:16px;max-width:860px;width:100%">
+      <div class="strategy-card">
+        <div class="strategy-tag">#2 Strategie</div>
+        <div class="strategy-title">Value Engineering Play</div>
+        <ul class="strategy-points">
+          <li>CFO-Pitch statt CIO-Pitch: TCO-Reduktion 20–35% · OPEX-Shift von CAPEX</li>
+          <li>„Cost of Status Quo" berechnen: Was kostet interne IT in 5 Jahren?</li>
+          <li>AI/Automation-Dividend: 15–25% der Service-Tickets automatisierbar</li>
+        </ul>
+        <div class="strategy-num">2</div>
+      </div>
+      <div class="strategy-card">
+        <div class="strategy-tag">#3 Strategie</div>
+        <div class="strategy-title">Coalition Builder</div>
+        <ul class="strategy-points">
+          <li>Mindestens 3–4 interne Fürsprecher auf unterschiedlichen Ebenen</li>
+          <li>Betriebsrat früh einbinden – häufig vergessener, mächtiger Champion</li>
+          <li>CIO- + CFO-Champion in gemeinsames Narrativ bringen</li>
+        </ul>
+        <div class="strategy-num">3</div>
+      </div>
+    </div>`
+  },
+  // ─── 31 (moved to index 31): STRATEGIE 4–5 ─────────────────────────────
+  {
+    chapter: 6,
+    html: `
+    <div class="col" style="gap:16px;max-width:860px;width:100%">
+      <div class="strategy-card">
+        <div class="strategy-tag">#4 Strategie</div>
+        <div class="strategy-title">Proof Point Strategy</div>
+        <ul class="strategy-points">
+          <li>Pilot-Projekt 3–6 Monate (1–3 Mio. €) als Deal-Anbahnung – senkt Risikowahrnehmung drastisch</li>
+          <li>Deutsche Referenzkunden priorisieren: 10× überzeugender als globale Fallstudien</li>
+          <li>Gartner/NelsonHall Leader-Status aktiv in Executive-Präsentationen nutzen</li>
+        </ul>
+        <div class="strategy-num">4</div>
+      </div>
+      <div class="strategy-card">
+        <div class="strategy-tag">#5 Strategie</div>
+        <div class="strategy-title">Commercial Creative</div>
+        <ul class="strategy-points">
+          <li>Outcome-Based Contracts: system availability · time-to-market · cost-per-transaction</li>
+          <li>Gain-Share-Modelle: NTT partizipiert an Einsparungen des Kunden</li>
+          <li>Exit-Optionen transparent anbieten – Vertrauen schaffen, trotzdem langfristig binden</li>
+        </ul>
+        <div class="strategy-num">5</div>
+      </div>
+    </div>`
+  },
+
+  // ─── 28: 90-TAGE-PLAN ───────────────────────────────────────────────────
+  {
+    chapter: 7,
+    html: `
+    <div class="col" style="gap:20px;max-width:900px;width:100%">
+      <div><div class="label">90-Tage-Aktionsplan</div><div class="mid" style="margin-top:8px">Vom Planen zum Gewinnen</div></div>
+      <div class="phases">
+        <div class="phase-card">
+          <div class="phase-badge">Tage 1–30</div>
+          <div class="phase-title">Basis schaffen</div>
+          <ul class="phase-items">
+            <li>Account-Mapping Top 10 Zielkunden</li>
+            <li>3+ C-Level-Meetings/Monat</li>
+            <li>Deal-Team mobilisieren</li>
+            <li>Win/Loss-Review letzte 5 Deals</li>
+          </ul>
+        </div>
+        <div class="phase-card" style="border-color:rgba(57,255,142,0.2)">
+          <div class="phase-badge" style="background:rgba(57,255,142,0.08);border-color:rgba(57,255,142,0.25);color:var(--accent3)">Tage 31–60</div>
+          <div class="phase-title">Deal-Entwicklung</div>
+          <ul class="phase-items">
+            <li>Value Engineering Workshops (2–3 Accounts)</li>
+            <li>3 dt. Referenzkunden vorbereiten</li>
+            <li>Gain-Share Framework entwickeln</li>
+            <li>Bid/No-Bid entscheiden</li>
+          </ul>
+        </div>
+        <div class="phase-card" style="border-color:rgba(255,209,102,0.2)">
+          <div class="phase-badge" style="background:rgba(255,209,102,0.08);border-color:rgba(255,209,102,0.25);color:var(--gold)">Tage 61–90</div>
+          <div class="phase-title">Momentum aufbauen</div>
+          <ul class="phase-items">
+            <li>Executive Briefing Center Top-5</li>
+            <li>Whitepaper / Event-Appearances</li>
+            <li>Deal-Tracking-Dashboard live</li>
+            <li>QBRs + Cross-Sell-Pipeline</li>
+          </ul>
+        </div>
+      </div>
+    </div>`
+  },
+
+  // ─── FAZIT ──────────────────────────────────────────────────────────────
+  {
+    chapter: 8,
+    html: `
+    <div class="col" style="gap:28px;max-width:820px">
+      <div class="label">Bottom Line · Fazit</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num c-accent2">P1</div>
+          <div class="step-content">
+            <div class="step-title">Früher und tiefer eingebunden sein</div>
+            <div class="step-body">Als jeder Wettbewerber – lange vor dem RFP.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num c-gold">P2</div>
+          <div class="step-content">
+            <div class="step-title">IT → Business Transformation</div>
+            <div class="step-body">Von der IT-Abteilung in den Boardroom denken.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num c-accent3">P3</div>
+          <div class="step-content">
+            <div class="step-title">Partnerschaft, nicht Transaktion</div>
+            <div class="step-body">Deutsche Entscheider kaufen Vertrauen – und Vertrauen braucht Zeit.</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  },
+  // ─── ABSCHLUSS ──────────────────────────────────────────────────────────
+  {
+    chapter: 8,
+    html: `
+    <div class="col center" style="gap:24px">
+      <div class="glow-bg" style="width:500px;height:500px;background:rgba(0,212,255,0.05);top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+      <div class="big c-accent" style="text-align:center">NTT DATA Deutschland</div>
+      <div class="mid c-muted" style="text-align:center;font-size:clamp(18px,3vw,36px)">Marathon · nicht Sprint</div>
+      <div class="divider" style="margin:0 auto"></div>
+      <div class="body" style="text-align:center">Strukturell gut positioniert · Globale Delivery · SAP MSP-Status · Wachsender Markt.<br>Der Unterschied liegt im Netzwerk, in der Commercial Creativity und der Kundenkenntnis.</div>
+      <div class="label c-muted" style="margin-top:8px">Vertraulich · März 2026</div>
+    </div>`
+  }
+];
+
+let current = 0;
+
+function buildSlides() {
+  const stage = document.getElementById('stage');
+  slides.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide' + (i === 0 ? ' active' : '');
+    div.innerHTML = s.html;
+    stage.appendChild(div);
+  });
+}
+
+function updateCounter() {
+  document.getElementById('counter').textContent = `${current+1}/${slides.length}`;
+}
+
+function updateChapter() {
+  const ch = slides[current].chapter;
+  document.querySelectorAll('.chapter-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.chapter) === ch);
+  });
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  const allSlides = document.querySelectorAll('.slide');
+  allSlides[current].classList.remove('active');
+  allSlides[current].classList.add('exit');
+  setTimeout(() => allSlides[current < idx ? current : current].classList.remove('exit'), 450);
+  current = idx;
+  allSlides[current].classList.add('active');
+  setTimeout(() => allSlides[current].classList.remove('exit'), 10);
+  updateCounter();
+  updateChapter();
+}
+
+function goToChapter(ch) {
+  const idx = chapters[ch];
+  goTo(idx);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+});
+
+buildSlides();
+updateCounter();
+updateChapter();
+</script>
+</body>
+</html>
