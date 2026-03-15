@@ -258,6 +258,32 @@
     pointer-events: none; filter: blur(80px);
   }
 
+  /* NAV ARROWS */
+  .nav-arrow {
+    position: fixed;
+    bottom: 32px;
+    z-index: 200;
+    width: 48px; height: 48px;
+    background: rgba(10,18,32,0.9);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .nav-arrow:hover {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .nav-arrow:active { transform: scale(0.93); }
+  .nav-arrow.disabled { opacity: 0.2; cursor: default; pointer-events: none; }
+  #nav-prev { right: 90px; }
+  #nav-next { right: 32px; }
+
   /* DEAL MAKER SKILLS */
   .skill-pill {
     display: inline-flex; align-items: center; gap: 8px;
@@ -293,7 +319,9 @@
   <button class="chapter-btn" data-chapter="8" onclick="goToChapter(8)">09 Fazit</button>
 </nav>
 
-<div id="counter">1/32</div>
+<div id="counter">1/35</div>
+<button class="nav-arrow" id="nav-prev" onclick="goTo(current-1)" title="Vorherige Folie">&#8592;</button>
+<button class="nav-arrow" id="nav-next" onclick="goTo(current+1)" title="Nächste Folie">&#8594;</button>
 <div id="stage"></div>
 
 <script>
@@ -992,17 +1020,23 @@ function updateChapter() {
   });
 }
 
+function updateArrows() {
+  document.getElementById('nav-prev').classList.toggle('disabled', current === 0);
+  document.getElementById('nav-next').classList.toggle('disabled', current === slides.length - 1);
+}
+
 function goTo(idx) {
   if (idx < 0 || idx >= slides.length) return;
   const allSlides = document.querySelectorAll('.slide');
   allSlides[current].classList.remove('active');
   allSlides[current].classList.add('exit');
-  setTimeout(() => allSlides[current < idx ? current : current].classList.remove('exit'), 450);
+  setTimeout(() => allSlides[current].classList.remove('exit'), 450);
   current = idx;
   allSlides[current].classList.add('active');
   setTimeout(() => allSlides[current].classList.remove('exit'), 10);
   updateCounter();
   updateChapter();
+  updateArrows();
 }
 
 function goToChapter(ch) {
@@ -1018,6 +1052,7 @@ document.addEventListener('keydown', e => {
 buildSlides();
 updateCounter();
 updateChapter();
+updateArrows();
 </script>
 </body>
 </html>
