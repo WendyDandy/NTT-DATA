@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NTT DATA – Wettbewerbsanalyse & Deal-Strategie</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
@@ -284,6 +284,54 @@
   #nav-prev { right: 90px; }
   #nav-next { right: 32px; }
 
+  /* FONT SIZE TOGGLE */
+  #font-controls {
+    position: fixed;
+    bottom: 32px;
+    left: calc(var(--sidebar-w) + 16px);
+    z-index: 200;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .font-btn {
+    width: 40px; height: 40px;
+    background: rgba(10,18,32,0.9);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .font-btn:hover {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .font-btn:active { transform: scale(0.93); }
+  .font-btn.disabled { opacity: 0.2; cursor: default; pointer-events: none; }
+  #font-minus { font-size: 16px; }
+  #font-plus  { font-size: 20px; }
+  #font-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    min-width: 28px;
+    text-align: center;
+  }
+
+  /* ZOOM WRAPPER — scales entire UI as one unit */
+  #zoom-wrap {
+    position: fixed;
+    inset: 0;
+    transform-origin: top left;
+  }
+
   /* DEAL MAKER SKILLS */
   .skill-pill {
     display: inline-flex; align-items: center; gap: 8px;
@@ -305,6 +353,9 @@
 </head>
 <body>
 
+<!-- ZOOM WRAPPER — everything inside scales together -->
+<div id="zoom-wrap">
+
 <!-- SIDEBAR -->
 <nav id="sidebar">
   <div class="sidebar-logo"><span>NTT DATA</span></div>
@@ -319,10 +370,19 @@
   <button class="chapter-btn" data-chapter="8" onclick="goToChapter(8)">09 Fazit</button>
 </nav>
 
+<div id="stage"></div>
+
+</div><!-- end zoom-wrap -->
+
+<!-- CONTROLS — fixed to viewport, never zoom -->
 <div id="counter">1/35</div>
 <button class="nav-arrow" id="nav-prev" onclick="goTo(current-1)" title="Vorherige Folie">&#8592;</button>
 <button class="nav-arrow" id="nav-next" onclick="goTo(current+1)" title="Nächste Folie">&#8594;</button>
-<div id="stage"></div>
+<div id="font-controls">
+  <button class="font-btn" id="font-minus" onclick="adjustFont(-1)" title="Schrift kleiner">A−</button>
+  <span id="font-label">100%</span>
+  <button class="font-btn" id="font-plus" onclick="adjustFont(1)" title="Schrift größer">A+</button>
+</div>
 
 <script>
 const chapters = [0,1,5,9,13,17,23,28,31];
@@ -1025,6 +1085,22 @@ function updateArrows() {
   document.getElementById('nav-next').classList.toggle('disabled', current === slides.length - 1);
 }
 
+// Zoom: steps from 0.75 to 1.5
+const zoomSteps = [0.75, 0.825, 0.9, 1.0, 1.1, 1.2, 1.35, 1.5, 1.65, 1.8, 2.0];
+let zoomIdx = 3; // default = 1.0
+
+function adjustFont(dir) {
+  zoomIdx = Math.max(0, Math.min(zoomSteps.length - 1, zoomIdx + dir));
+  const scale = zoomSteps[zoomIdx];
+  const wrap = document.getElementById('zoom-wrap');
+  wrap.style.transform = `scale(${scale})`;
+  wrap.style.width = (100 / scale) + 'vw';
+  wrap.style.height = (100 / scale) + 'vh';
+  document.getElementById('font-label').textContent = Math.round(scale * 100) + '%';
+  document.getElementById('font-minus').classList.toggle('disabled', zoomIdx === 0);
+  document.getElementById('font-plus').classList.toggle('disabled', zoomIdx === zoomSteps.length - 1);
+}
+
 function goTo(idx) {
   if (idx < 0 || idx >= slides.length) return;
   const allSlides = document.querySelectorAll('.slide');
@@ -1053,6 +1129,7 @@ buildSlides();
 updateCounter();
 updateChapter();
 updateArrows();
+adjustFont(0); // init font button states
 </script>
 </body>
 </html>
